@@ -14,6 +14,8 @@ public static class UiHelpers
     /// <summary>Dark title bar on Windows 10 20H1+ and 11.</summary>
     public static void UseDarkTitleBar(this Window w)
     {
+        // Implicit styles only match the exact type, so derived windows (MainWindow, dialogs) must opt in.
+        if (Application.Current?.TryFindResource(typeof(Window)) is Style style) w.Style = style;
         w.SourceInitialized += (_, _) =>
         {
             try

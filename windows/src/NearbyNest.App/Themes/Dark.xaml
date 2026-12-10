@@ -10,7 +10,7 @@
     <SolidColorBrush x:Key="Surface2" Color="{StaticResource Surface2Color}" />
     <SolidColorBrush x:Key="Border" Color="#FF33383E" />
     <SolidColorBrush x:Key="Text" Color="#FFE8EAED" />
-    <SolidColorBrush x:Key="Muted" Color="#FF9AA0A6" />
+    <SolidColorBrush x:Key="Muted" Color="#FFB0B6BD" />
     <SolidColorBrush x:Key="Accent" Color="{StaticResource AccentColor}" />
     <SolidColorBrush x:Key="AccentHover" Color="#FF35C7B6" />
     <SolidColorBrush x:Key="Danger" Color="#FFE5735F" />
