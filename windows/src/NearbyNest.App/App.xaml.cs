@@ -1,0 +1,175 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using NearbyNest.App.Services;
+using NearbyNest.App.ViewModels;
+using NearbyNest.App.Views;
+
+namespace NearbyNest.App;
+
+/// <summary>
+/// Command line:
+///   --minimized              start in the tray (used by "Start with Windows")
+///   --send &lt;path&gt;...      send these files/folders (used by Explorer's "Send to phone")
+///   --add-firewall-rule exe  internal: runs elevated to add the firewall rule
+/// </summary>
+public partial class App : Application
+{
+    private SingleInstance? _single;
+    private MainViewModel? _vm;
+    private Tray? _tray;
+    private readonly List<string> _batch = [];
+    private DispatcherTimer? _batchTimer;
+    public bool Quitting { get; private set; }
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        var args = e.Args;
+        if (args.Length > 0 && args[0] == "--add-firewall-rule")
+        {
+            Shutdown(Firewall.AddRuleElevated(args.Length > 1 ? args[1] : AppPaths.Exe));
+            return;
+        }
+
+        _single = new SingleInstance();
+        if (!_single.IsFirst)
+        {
+            SingleInstance.Forward(args);
+            Shutdown();
+            return;
+        }
+
+        DispatcherUnhandledException += (_, ex) =>
+        {
+            Log(ex.Exception);
+            _vm?.Say("Something went wrong: " + ex.Exception.Message, true);
+            ex.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, ex) => Log(ex.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, ex) => { Log(ex.Exception); ex.SetObserved(); };
+
+        Notifier.Init();
+        var settings = Settings.Load();
+        _vm = new MainViewModel(settings);
+        try { _vm.Start(); }
+        catch (Exception ex)
+        {
+            Log(ex);
+            MessageBox.Show("Nearby Nest couldn't start: " + ex.Message, "Nearby Nest", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
+
+        MainWindow = new MainWindow(_vm);
+        _tray = new Tray(this, _vm);
+        _single.Listen(a => Dispatcher.InvokeAsync(() => HandleArgs(a, startup: false)));
+
+        if (!settings.FirstRunDone)
+        {
+            ShowMain();
+            new FirstRunWindow(_vm) { Owner = MainWindow }.ShowDialog();
+        }
+        else
+        {
+            // Keep registry entries pointing at this exe (it may have moved after an update).
+            try { Autostart.Set(settings.StartWithWindows); ExplorerMenu.Set(settings.ExplorerMenu); } catch { }
+            _vm.CheckFirewall();
+        }
+        HandleArgs(args, startup: true);
+    }
+
+    private void HandleArgs(string[] args, bool startup)
+    {
+        var paths = new List<string>();
+        bool minimized = false;
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (args[i] == "--minimized") minimized = true;
+            else if (args[i] == "--send") { while (i + 1 < args.Length && !args[i + 1].StartsWith("--")) paths.Add(args[++i]); }
+        }
+        if (paths.Count > 0) { QueueSend(paths); return; }
+        if (!(startup && minimized)) ShowMain();
+    }
+
+    /// <summary>Explorer starts one process per selected item; gather them for half a second into one transfer.</summary>
+    private void QueueSend(IEnumerable<string> paths)
+    {
+        _batch.AddRange(paths.Where(p => File.Exists(p) || Directory.Exists(p)));
+        _batchTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(600), DispatcherPriority.Normal, (_, _) => FlushSend(), Dispatcher);
+        _batchTimer.Stop();
+        _batchTimer.Start();
+    }
+
+    private void FlushSend()
+    {
+        _batchTimer?.Stop();
+        var paths = _batch.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        _batch.Clear();
+        if (paths.Count == 0 || _vm == null) return;
+        var targets = _vm.SendTargets;
+        if (targets.Count == 0)
+        {
+            ShowMain();
+            _vm.Say("No paired device is nearby. Open Nearby Nest on your phone (same Wi-Fi), pair it, then try again.", true);
+            return;
+        }
+        var what = paths.Count == 1 ? Path.GetFileName(paths[0].TrimEnd('\\')) : $"{paths.Count} items";
+        var d = DevicePickerWindow.Pick(MainWindow, targets, $"Send {what} to", "Choose a device.");
+        if (d != null) _vm.SendPaths(d, paths);
+    }
+
+    public void SendFromTray()
+    {
+        if (_vm == null) return;
+        var targets = _vm.SendTargets;
+        if (targets.Count == 0) { ShowMain(); _vm.Say("No paired device is nearby.", true); return; }
+        var d = targets.Count == 1 ? targets[0] : DevicePickerWindow.Pick(null, targets, "Send files to");
+        if (d == null) return;
+        var picker = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = $"Send to {d.Name}" };
+        if (picker.ShowDialog() == true) _vm.SendPaths(d, picker.FileNames);
+    }
+
+    public void ShowMain()
+    {
+        var w = MainWindow;
+        if (w == null) return;
+        if (!w.IsVisible) w.Show();
+        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+        w.Activate();
+        w.Topmost = true;
+        w.Topmost = false;
+        w.Focus();
+    }
+
+    public void Quit()
+    {
+        if (_vm != null && _vm.Transfers.Any(t => t.IsActive) && MainWindow is { } w)
+        {
+            ShowMain();
+            if (!Confirm.Ask(w, "Quit Nearby Nest?", "Transfers in progress will stop and will need to be sent again.", "Quit")) return;
+        }
+        Quitting = true;
+        _tray?.Dispose();
+        _vm?.Dispose();
+        _single?.Dispose();
+        Shutdown();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _tray?.Dispose();
+        base.OnExit(e);
+    }
+
+    private static void Log(Exception? e)
+    {
+        if (e == null) return;
+        try
+        {
+            Directory.CreateDirectory(AppPaths.Local);
+            File.AppendAllText(Path.Combine(AppPaths.Local, "error.log"), $"{DateTime.Now:O} {e}\n\n");
+        }
+        catch { }
+    }
+}
