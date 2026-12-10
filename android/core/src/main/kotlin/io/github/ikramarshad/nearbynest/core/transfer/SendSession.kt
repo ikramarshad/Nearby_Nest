@@ -88,7 +88,10 @@ class SendSession(
     )
 
     /** Runs the transfer. With [resume] = true it asks the receiver to continue a broken transfer. */
+    @Volatile private var ended = java.util.concurrent.CountDownLatch(0)
+
     fun run(resume: Boolean = false) {
+        ended = java.util.concurrent.CountDownLatch(1)
         stop.set(false); failure = null
         queue.clear(); retries.clear(); lanes.clear(); sentBytes.set(0)
         files = items.mapIndexed { i, it -> FileSend(i, it) }
@@ -134,6 +137,7 @@ class SendSession(
         } catch (e: Exception) {
             failure = failure ?: SendFailure(if (stop.get()) "cancelled" else "connection lost: ${e.message}", !stop.get())
         } finally {
+            ended.countDown()
             stop.set(true)
             lanes.forEach { it.close() }
             workers.forEach { runCatching { it.join(5000) } }
@@ -269,9 +273,14 @@ class SendSession(
     /** Cancels from this side. The receiver deletes partial files. */
     fun cancel() {
         if (failure == null) failure = SendFailure("cancelled", false)
+        val c = control
         if (stop.compareAndSet(false, true)) {
-            runCatching { control?.send(Cancel(transferId, "user")) }
+            runCatching { c?.send(Cancel(transferId, "user")) }
         }
+        lanes.filter { it !== c }.forEach { it.close() }
+        // Let the receiver read the cancel and close first: closing now could reset the connection
+        // and drop the message, and the receiver would keep the partial files for a resume.
+        ended.await(2, java.util.concurrent.TimeUnit.SECONDS)
         lanes.forEach { it.close() }
     }
 

@@ -58,6 +58,7 @@ public sealed class SendSession
     private readonly ConcurrentDictionary<long, int> _retries = new();
     private readonly ConcurrentBag<Connection> _lanes = [];
     private int _stop;
+    private readonly ManualResetEventSlim _ended = new(true);
     private long _sentBytes;
     private volatile SendFailure? _failure;
     private volatile Connection? _control;
@@ -80,6 +81,7 @@ public sealed class SendSession
     /// <summary>Runs the transfer. With resume = true it asks the receiver to continue a broken transfer.</summary>
     public void Run(bool resume = false)
     {
+        _ended.Reset();
         Volatile.Write(ref _stop, 0);
         _failure = null;
         while (_queue.TryTake(out _)) { }
@@ -133,6 +135,7 @@ public sealed class SendSession
         }
         finally
         {
+            _ended.Set();
             Volatile.Write(ref _stop, 1);
             foreach (var l in _lanes) l.Dispose();
             foreach (var w in workers) if (w.ThreadState != ThreadState.Unstarted) w.Join(5000);
@@ -290,8 +293,13 @@ public sealed class SendSession
     public void Cancel()
     {
         _failure ??= new SendFailure("cancelled", false);
+        var control = _control;
         if (Interlocked.Exchange(ref _stop, 1) == 0)
-            try { _control?.Send(new NearbyNest.Core.Protocol.Cancel(TransferId, "user")); } catch { }
+            try { control?.Send(new NearbyNest.Core.Protocol.Cancel(TransferId, "user")); } catch { }
+        foreach (var l in _lanes) if (!ReferenceEquals(l, control)) l.Dispose();
+        // Let the receiver read the cancel and close first: closing now could reset the connection
+        // and drop the message, and the receiver would keep the partial files for a resume.
+        _ended.Wait(2000);
         foreach (var l in _lanes) l.Dispose();
     }
 
