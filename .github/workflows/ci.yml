@@ -64,6 +64,17 @@ jobs:
           dotnet-version: 8.0.x
       - run: dotnet test windows/tests/NearbyNest.Core.Tests -c Release
       - run: dotnet publish windows/src/NearbyNest.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+      - name: Start-up smoke test
+        shell: pwsh
+        run: |
+          $p = Start-Process publish\NearbyNest.exe -ArgumentList '--smoke-test' -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "app did not exit" }
+          if ($p.ExitCode -ne 0) {
+            Get-Content "$env:LOCALAPPDATA\NearbyNest\error.log" -ErrorAction SilentlyContinue
+            Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProviderName -in '.NET Runtime','Application Error' } | Select-Object -First 3 | Format-List Message
+            throw "app exited with $($p.ExitCode)"
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: nearbynest-windows

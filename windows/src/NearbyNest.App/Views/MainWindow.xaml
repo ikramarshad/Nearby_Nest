@@ -24,7 +24,7 @@
             <Image Source="/Assets/nearbynest.png" Width="36" Height="36" Margin="0,0,12,0" />
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock Text="Nearby Nest" Style="{StaticResource Title}" />
-                <TextBlock Text="{Binding ReceivingText}" Style="{StaticResource Muted}" />
+                <TextBlock Text="{Binding ReceivingText}" Style="{StaticResource MutedText}" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                 <CheckBox Content="Receive" IsChecked="{Binding Receiving}" Margin="0,0,16,0" ToolTip="When off, this PC declines all incoming files" />
@@ -76,7 +76,7 @@
         <TextBlock Grid.Row="4" Text="DEVICES" Style="{StaticResource Section}" />
         <Grid Grid.Row="5">
             <Border Style="{StaticResource Card}" Visibility="{Binding NoDevices, Converter={StaticResource Show}}">
-                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" FontSize="13.5"
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="13.5"
                            Text="Looking for devices… Open Nearby Nest on your phone or another PC on the same Wi-Fi network." />
             </Border>
             <ItemsControl ItemsSource="{Binding Devices}">
@@ -123,7 +123,7 @@
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
                                 </StackPanel>
                                 <Button Grid.Column="2" Content="{Binding ActionText}" Click="CardAction_Click" VerticalAlignment="Center" Padding="10,5"
                                         IsEnabled="{Binding Busy, Converter={StaticResource Not}}" />
@@ -145,7 +145,7 @@
                 <Button DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Clear history" Click="ClearHistory_Click" VerticalAlignment="Bottom" />
                 <TextBlock Text="TRANSFERS" Style="{StaticResource Section}" />
             </DockPanel>
-            <TextBlock Grid.Row="1" Style="{StaticResource Muted}" FontSize="13.5" TextWrapping="Wrap" Margin="0,4,0,0"
+            <TextBlock Grid.Row="1" Style="{StaticResource MutedText}" FontSize="13.5" TextWrapping="Wrap" Margin="0,4,0,0"
                        Visibility="{Binding NoTransfers, Converter={StaticResource Show}}"
                        Text="Nothing yet. Drop files or folders on a paired device to send them." />
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -181,7 +181,7 @@
                                             <TextBlock Text="{Binding Title}" Margin="0,2,0,0" />
                                             <ProgressBar Margin="0,8,0,4" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
                                                          Visibility="{Binding IsActive, Converter={StaticResource Show}}" />
-                                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
                                             <Button Content="Resume" Style="{StaticResource Primary}" Padding="10,5" Margin="0,0,6,0" Click="Resume_Click"
@@ -214,7 +214,7 @@
                                                         <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Icons}" Foreground="{StaticResource Ok}" FontSize="12"
                                                                    VerticalAlignment="Center" Visibility="{Binding Done, Converter={StaticResource Show}}" ToolTip="SHA-256 verified" />
                                                         <TextBlock Grid.Column="1" Text="{Binding Path}" FontSize="12.5" ToolTip="{Binding Location}" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource Muted}" Margin="12,0,0,0" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource MutedText}" Margin="12,0,0,0" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>

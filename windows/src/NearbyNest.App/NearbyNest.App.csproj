@@ -31,5 +31,6 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\nearbynest.ico" />
+    <Resource Include="Assets\nearbynest.png" />
   </ItemGroup>
 </Project>

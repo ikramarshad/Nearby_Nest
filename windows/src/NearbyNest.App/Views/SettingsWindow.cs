@@ -84,7 +84,7 @@ public sealed class SettingsWindow : Dialog
     {
         _trusted.Children.Clear();
         var all = _vm.Trust.All();
-        if (all.Count == 0) { _trusted.Children.Add(new TextBlock { Text = "None yet.", Style = (Style)FindResource("Muted") }); return; }
+        if (all.Count == 0) { _trusted.Children.Add(new TextBlock { Text = "None yet.", Style = (Style)FindResource("MutedText") }); return; }
         foreach (var t in all)
         {
             var card = new Border { Style = (Style)FindResource("Card"), Margin = new Thickness(0, 0, 0, 8), Padding = new Thickness(12, 8, 12, 8) };
@@ -99,7 +99,7 @@ public sealed class SettingsWindow : Dialog
             };
             var info = new StackPanel();
             info.Children.Add(new TextBlock { Text = t.Name, FontWeight = FontWeights.SemiBold });
-            info.Children.Add(new TextBlock { Text = $"Paired {DateTimeOffset.FromUnixTimeMilliseconds(t.PairedAt).LocalDateTime:MMM d, yyyy} · {Group(t.Fingerprint[..16])}", Style = (Style)FindResource("Muted") });
+            info.Children.Add(new TextBlock { Text = $"Paired {DateTimeOffset.FromUnixTimeMilliseconds(t.PairedAt).LocalDateTime:MMM d, yyyy} · {Group(t.Fingerprint[..16])}", Style = (Style)FindResource("MutedText") });
             var auto = new CheckBox { Content = "Accept files automatically", IsChecked = t.AutoAccept, Margin = new Thickness(0, 4, 0, 0), FontSize = 12.5 };
             auto.Checked += (_, _) => _vm.SetAutoAccept(t.Id, true);
             auto.Unchecked += (_, _) => _vm.SetAutoAccept(t.Id, false);

@@ -37,7 +37,7 @@ public class Dialog : Window
     protected TextBlock Line(string text, bool muted = true)
     {
         var t = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 2), TextTrimming = TextTrimming.None };
-        if (muted) t.Style = (Style)FindResource("Muted");
+        if (muted) t.Style = (Style)FindResource("MutedText");
         Body.Children.Add(t);
         return t;
     }
@@ -164,7 +164,7 @@ public sealed class IncomingWindow : Dialog
         var list = new TextBlock
         {
             Text = string.Join("\n", paths.Take(8)) + (paths.Count > 8 ? $"\n… and {paths.Count - 8} more" : ""),
-            Style = (Style)FindResource("Muted"), Margin = new Thickness(0, 8, 0, 8), TextWrapping = TextWrapping.Wrap,
+            Style = (Style)FindResource("MutedText"), Margin = new Thickness(0, 8, 0, 8), TextWrapping = TextWrapping.Wrap,
         };
         Body.Children.Add(list);
         Line($"Saves to {saveFolder}. Nothing is overwritten.");

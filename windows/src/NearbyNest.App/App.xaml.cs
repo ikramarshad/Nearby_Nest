@@ -32,6 +32,33 @@ public partial class App : Application
             return;
         }
 
+        if (args.Length > 0 && args[0] == "--smoke-test")
+        {
+            // CI check: load every window's XAML and resources, then exit 0 (any exception exits non-zero).
+            try
+            {
+                var vm = new MainViewModel(new Settings());
+                var w = new MainWindow(vm);
+                w.Show();
+                Window[] dialogs =
+                [
+                    new PinDisplayWindow("Phone", "123456"),
+                    new IncomingWindow("Phone", "a.jpg · 1 KB", "1 file · 1 KB", ["a.jpg"], "C:\\Downloads", _ => { }, _ => { }),
+                    new TextWindow("Phone", "https://example.com"),
+                ];
+                foreach (var d in dialogs) { d.Show(); d.Close(); }
+                w.Hide();
+                Shutdown(0);
+            }
+            catch (Exception ex)
+            {
+                Log(ex);
+                Console.Error.WriteLine(ex);
+                Shutdown(1);
+            }
+            return;
+        }
+
         _single = new SingleInstance();
         if (!_single.IsFirst)
         {
