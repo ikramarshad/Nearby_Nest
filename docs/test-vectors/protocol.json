@@ -1,0 +1,376 @@
+{
+ "blockSize": 4194304,
+ "contentPattern": "byte i of a file is i mod 251",
+ "fileHash": [
+  {
+   "size": 0,
+   "fileHash": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+   "blockHashes": []
+  },
+  {
+   "size": 1,
+   "fileHash": "66a61367c8aea3af0cd91e0cf7f5c72e313b714ac449c2de14256a125dd87e97",
+   "blockHashes": [
+    "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+   ]
+  },
+  {
+   "size": 250,
+   "fileHash": "99a4d7c722994b4d35418eeb6b9764341598258185a7084890d7aa4dddfae44c",
+   "blockHashes": [
+    "369d7da16156c5e2c0d519cdbab3996a7249e20d3e48c36a3a873e987190bd89"
+   ]
+  },
+  {
+   "size": 4194304,
+   "fileHash": "4c0d7f4ba754b7143a3e1e911d2f34f940cc0e32f6c62fad32b6562a3e59ea4e",
+   "blockHashes": [
+    "a117210941a0b00dcb2d8577e680d84b6fa0eaf760d2afc654c953b9859d54fa"
+   ]
+  },
+  {
+   "size": 4194305,
+   "fileHash": "2ff6590646b052b704f24be6553234cadd43d9d0c7cc6e18e243c8bd8198e56e",
+   "blockHashes": [
+    "a117210941a0b00dcb2d8577e680d84b6fa0eaf760d2afc654c953b9859d54fa",
+    "74cd9ef9c7e15f57bdad73c511462ca65cb674c46c49639c60f1b44650fa1dcb"
+   ]
+  },
+  {
+   "size": 9437187,
+   "fileHash": "68f19e244986c0e06ebaf2b09daa0fe56f5f90316f2307a2ff4d852852483379",
+   "blockHashes": [
+    "a117210941a0b00dcb2d8577e680d84b6fa0eaf760d2afc654c953b9859d54fa",
+    "9889e2ef8bd7d8fea5ef99243b7784ecd8deaf613bdb7a6c0b3ac56f23078303",
+    "0bb0ffe147d93a52f5ba9869c23ba2e684284a2c2ec595ea20430f544b2599cb"
+   ]
+  }
+ ],
+ "paths": [
+  {
+   "input": "Photos/2026/a b.jpg",
+   "output": [
+    "Photos",
+    "2026",
+    "a b.jpg"
+   ]
+  },
+  {
+   "input": "ملف.txt",
+   "output": [
+    "ملف.txt"
+   ]
+  },
+  {
+   "input": "",
+   "output": null
+  },
+  {
+   "input": "/etc/passwd",
+   "output": null
+  },
+  {
+   "input": "../x",
+   "output": null
+  },
+  {
+   "input": "a/../../x",
+   "output": null
+  },
+  {
+   "input": "a//b",
+   "output": null
+  },
+  {
+   "input": "./a",
+   "output": null
+  },
+  {
+   "input": "C:/x",
+   "output": null
+  },
+  {
+   "input": "a/\u0001b",
+   "output": null
+  },
+  {
+   "input": "a/",
+   "output": null
+  },
+  {
+   "input": "a/.",
+   "output": null
+  },
+  {
+   "input": "a:b?.txt",
+   "output": [
+    "a_b_.txt"
+   ]
+  },
+  {
+   "input": "CON.txt",
+   "output": [
+    "_CON.txt"
+   ]
+  },
+  {
+   "input": "nul",
+   "output": [
+    "_nul"
+   ]
+  },
+  {
+   "input": "com1.tar.gz",
+   "output": [
+    "_com1.tar.gz"
+   ]
+  },
+  {
+   "input": "name. . ",
+   "output": [
+    "name"
+   ]
+  },
+  {
+   "input": "a\\b",
+   "output": [
+    "a_b"
+   ]
+  },
+  {
+   "input": "dir/x<y>z|w*.md",
+   "output": [
+    "dir",
+    "x_y_z_w_.md"
+   ]
+  },
+  {
+   "input": "...",
+   "output": [
+    "_"
+   ]
+  },
+  {
+   "input": "a/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "output": null
+  },
+  {
+   "input": "a/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "output": [
+    "a",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ]
+  }
+ ],
+ "unique": [
+  {
+   "name": "a.txt",
+   "existing": [
+    "a.txt",
+    "a (1).txt"
+   ],
+   "result": "a (2).txt"
+  },
+  {
+   "name": "folder",
+   "existing": [
+    "folder"
+   ],
+   "result": "folder (1)"
+  },
+  {
+   "name": ".env",
+   "existing": [
+    ".env"
+   ],
+   "result": ".env (1)"
+  },
+  {
+   "name": "archive.tar.gz",
+   "existing": [
+    "archive.tar.gz"
+   ],
+   "result": "archive.tar (1).gz"
+  },
+  {
+   "name": "b.txt",
+   "existing": [
+    "a.txt"
+   ],
+   "result": "b.txt"
+  }
+ ],
+ "frames": [
+  {
+   "desc": "data frame, file 3, offset 5000000000, bytes 09 08 07",
+   "hex": "020000000f00000003000000012a05f200090807",
+   "kind": "data",
+   "fileIndex": 3,
+   "offset": 5000000000,
+   "data": "090807"
+  },
+  {
+   "desc": "control frame ping",
+   "hex": "010000000f7b2274797065223a2270696e67227d",
+   "kind": "control",
+   "json": "{\"type\":\"ping\"}"
+  }
+ ],
+ "messages": [
+  {
+   "type": "hello",
+   "protocol": 1,
+   "minProtocol": 1,
+   "id": "6f1c9a52-8a0e-4d55-9c39-1c1f7e6ad001",
+   "name": "Pixel 8",
+   "deviceType": "phone",
+   "appVersion": "1.0.0"
+  },
+  {
+   "type": "pair_request",
+   "name": "Pixel 8"
+  },
+  {
+   "type": "pair_challenge",
+   "salt": "0f1e",
+   "b": "ab"
+  },
+  {
+   "type": "pair_proof",
+   "a": "01",
+   "m1": "02",
+   "confirm": "03"
+  },
+  {
+   "type": "pair_verify",
+   "m2": "04",
+   "confirm": "05"
+  },
+  {
+   "type": "pair_result",
+   "ok": false,
+   "reason": "wrong_pin"
+  },
+  {
+   "type": "offer",
+   "transferId": "t1",
+   "kind": "files",
+   "items": [
+    {
+     "index": 0,
+     "path": "Album/a.jpg",
+     "size": 6000000000,
+     "mtime": 1765380000000
+    }
+   ],
+   "totalSize": 6000000000,
+   "totalCount": 1,
+   "blockSize": 4194304
+  },
+  {
+   "type": "offer",
+   "transferId": "t2",
+   "kind": "text",
+   "items": [],
+   "totalSize": 0,
+   "totalCount": 0,
+   "text": "hello",
+   "blockSize": 4194304
+  },
+  {
+   "type": "accept",
+   "transferId": "t1",
+   "laneToken": "aa",
+   "lanes": 4,
+   "files": [
+    {
+     "index": 0,
+     "missing": [
+      [
+       0,
+       3
+      ],
+      [
+       5,
+       1431
+      ]
+     ],
+     "have": [
+      {
+       "block": 3,
+       "sha256": "00"
+      },
+      {
+       "block": 4,
+       "sha256": "11"
+      }
+     ],
+     "done": false
+    }
+   ]
+  },
+  {
+   "type": "decline",
+   "transferId": "t1",
+   "reason": "disk_full"
+  },
+  {
+   "type": "resume",
+   "transferId": "t1"
+  },
+  {
+   "type": "join",
+   "transferId": "t1",
+   "laneToken": "aa"
+  },
+  {
+   "type": "block_end",
+   "index": 0,
+   "block": 7,
+   "sha256": "ff"
+  },
+  {
+   "type": "block_nack",
+   "index": 0,
+   "block": 7
+  },
+  {
+   "type": "file_end",
+   "index": 0,
+   "size": 6000000000,
+   "fileHash": "ee"
+  },
+  {
+   "type": "file_ack",
+   "index": 0,
+   "ok": true
+  },
+  {
+   "type": "transfer_done",
+   "transferId": "t1"
+  },
+  {
+   "type": "cancel",
+   "transferId": "t1",
+   "reason": "user"
+  },
+  {
+   "type": "unpair",
+   "id": "x"
+  },
+  {
+   "type": "ping"
+  },
+  {
+   "type": "pong"
+  },
+  {
+   "type": "error",
+   "code": "incompatible_version",
+   "message": "supported 1..1",
+   "supported": [
+    1
+   ]
+  }
+ ]
+}

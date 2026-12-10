@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: direction
+    attributes:
+      label: Devices involved
+      options:
+        - Android to Windows
+        - Windows to Android
+        - Android to Android
+        - Windows to Windows
+        - Discovery or pairing only
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: App versions, Android version and phone model, Windows version
+      placeholder: "App 1.0.0, Android 14 (Pixel 7), Windows 11 23H2"
+    validations:
+      required: true
+  - type: textarea
+    id: network
+    attributes:
+      label: Network
+      description: Home Wi-Fi, office, hotspot, guest network, VPN on or off?
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the app on both devices
+        2. ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Do not paste PINs or anything private.

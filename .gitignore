@@ -1,0 +1,47 @@
+# --- Android / Gradle ---
+.gradle/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+.idea/
+*.iml
+
+# --- Signing and secrets (never commit) ---
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+keystore.properties
+signing.properties
+google-services.json
+.env
+.env.*
+secrets/
+
+# --- .NET ---
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+*.nupkg
+TestResults/
+publish/
+artifacts/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.swp
