@@ -10,10 +10,12 @@ pair once with a 6-digit PIN, and talk over encrypted connections.
 
 Works **Android ↔ Windows**, **Android ↔ Android** and **Windows ↔ Windows**.
 
-<!-- Screenshots: add images to docs/screenshots/ and reference them here. -->
-| Android | Windows |
-| --- | --- |
-| _screenshot coming soon_ | _screenshot coming soon_ |
+<p align="center">
+  <img src="docs/screenshots/windows.png" width="64%" alt="Nearby Nest on Windows: paired phones, a folder of photos arriving with speed and verified-file count, and finished transfers">
+  &nbsp;
+  <img src="docs/screenshots/android.png" width="24%" alt="Nearby Nest on Android: ready to receive, paired devices, and a folder of photos being sent to a PC">
+</p>
+<p align="center"><sub>Sample devices and files. Both images are rendered from the app's own UI code by CI.</sub></p>
 
 ## Features
 
