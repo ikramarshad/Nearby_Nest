@@ -53,6 +53,16 @@ class SessionRegistry {
     fun put(s: ReceiveSession) { map[s.transferId] = s }
     fun get(id: String) = map[id]
     fun remove(s: ReceiveSession) { map.remove(s.transferId, s) }
+
+    /** Waits until no session with this id is registered, or the timeout passes. */
+    fun waitGone(id: String, timeoutMs: Long): Boolean {
+        val until = System.nanoTime() + timeoutMs * 1_000_000
+        while (map.containsKey(id)) {
+            if (System.nanoTime() > until) return false
+            Thread.sleep(20)
+        }
+        return true
+    }
 }
 
 class ReceiveSession private constructor(
@@ -309,6 +319,12 @@ class ReceiveSession private constructor(
         runCatching { store.deleteResume(peer.id, transferId) }
     }
 
+    /** Ends a session whose sender has reconnected to resume it; verified blocks are kept. */
+    private fun supersede() {
+        fail("connection lost", resumable = true)
+        runCatching { control.close() }
+    }
+
     /** Cancels from this side (user pressed Cancel). */
     fun cancel() {
         runCatching { control.send(Cancel(transferId, "user")) }
@@ -371,6 +387,12 @@ class ReceiveSession private constructor(
         /** Handles `resume`: answers with the blocks still missing, without asking the user again. */
         fun handleResume(peer: TrustedDevice, conn: Connection, transferId: String, store: ReceiveStore,
                          listener: ReceiveListener, registry: SessionRegistry) {
+            // The sender only resumes after its old connection broke. If this side has not noticed yet,
+            // end the old session now (keeping its verified blocks) instead of refusing the resume.
+            registry.get(transferId)?.takeIf { it.peer.id == peer.id }?.let {
+                it.supersede()
+                registry.waitGone(transferId, 5000)
+            }
             val state = store.loadResume(peer.id, transferId)
             if (state == null || registry.get(transferId) != null) {
                 conn.send(Decline(transferId, Decline.UNKNOWN_TRANSFER)); return

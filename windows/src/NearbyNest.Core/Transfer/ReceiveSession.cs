@@ -26,6 +26,18 @@ public sealed class SessionRegistry
     public void Put(ReceiveSession s) => _map[s.TransferId] = s;
     public ReceiveSession? Get(string id) => _map.TryGetValue(id, out var s) ? s : null;
     public void Remove(ReceiveSession s) => _map.TryRemove(new KeyValuePair<string, ReceiveSession>(s.TransferId, s));
+
+    /// <summary>Waits until no session with this id is registered, or the timeout passes.</summary>
+    public bool WaitGone(string id, int timeoutMs)
+    {
+        var until = Environment.TickCount64 + timeoutMs;
+        while (_map.ContainsKey(id))
+        {
+            if (Environment.TickCount64 > until) return false;
+            Thread.Sleep(20);
+        }
+        return true;
+    }
 }
 
 public sealed class ReceiveSession
@@ -342,6 +354,13 @@ public sealed class ReceiveSession
         try { _store.DeleteResume(_peer.Id, TransferId); } catch { }
     }
 
+    /// <summary>Ends a session whose sender has reconnected to resume it; verified blocks are kept.</summary>
+    private void Supersede()
+    {
+        Fail("connection lost", resumable: true);
+        try { _control.Dispose(); } catch { }
+    }
+
     /// <summary>Cancels from this side (user pressed Cancel).</summary>
     public void Cancel()
     {
@@ -408,6 +427,13 @@ public sealed class ReceiveSession
     /// <summary>Handles resume: answers with the blocks still missing, without asking the user again.</summary>
     public static void HandleResume(TrustedDevice peer, Connection conn, string transferId, IReceiveStore store, IReceiveListener listener, SessionRegistry registry)
     {
+        // The sender only resumes after its old connection broke. If this side has not noticed yet,
+        // end the old session now (keeping its verified blocks) instead of refusing the resume.
+        if (registry.Get(transferId) is { } old && old._peer.Id == peer.Id)
+        {
+            old.Supersede();
+            registry.WaitGone(transferId, 5000);
+        }
         var state = store.LoadResume(peer.Id, transferId);
         if (state == null || registry.Get(transferId) != null) { conn.Send(new Decline(transferId, Decline.UnknownTransfer)); return; }
         var s = new ReceiveSession(peer, conn, store, listener, registry, state.Offer, state.TopNames, state.CreatedAt);
