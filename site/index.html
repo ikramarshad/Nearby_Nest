@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearby Nest: send files between Android and Windows over Wi-Fi</title>
+<meta name="description" content="Free, open-source app to send files, folders and text between Android phones and Windows PCs on the same Wi-Fi. Encrypted, no cloud.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><img src="assets/icon.svg" alt="">Nearby Nest</a>
+  <nav><a href="./#download">Download</a><a href="./#help">Help</a><a href="privacy.html">Privacy</a><a href="https://github.com/ikramarshad/Nearby_Nest">GitHub</a></nav>
+</header>
+<main>
+<div class="hero">
+  <h1>Send files between your phone and PC.<br>No cables, no cloud.</h1>
+  <p>Nearby Nest moves files, folders and text between Android phones and Windows PCs on the same Wi-Fi. Pair once with a PIN; everything after that is encrypted and goes straight from one device to the other.</p>
+  <div class="buttons" id="download">
+    <a class="btn primary" id="dl-windows" href="https://github.com/ikramarshad/Nearby_Nest/releases/latest"><b>Download for Windows</b><small id="dl-windows-meta">Windows 10 and 11, 64-bit</small></a>
+    <a class="btn" id="dl-android" href="https://github.com/ikramarshad/Nearby_Nest/releases/latest"><b>Android APK</b><small id="dl-android-meta">Android 8.0 and newer</small></a>
+  </div>
+  <p class="note">Free and open source. The downloads here have no ads. The Google Play version shows a small banner and the occasional ad after a transfer. All files and checksums are on the <a href="https://github.com/ikramarshad/Nearby_Nest/releases/latest">releases page</a>.</p>
+</div>
+<div class="shots">
+  <img class="pc" src="assets/windows.png" alt="Nearby Nest on Windows: paired phones and a folder of photos arriving">
+  <img class="phone" src="assets/android.png" alt="Nearby Nest on Android: ready to receive and paired devices">
+</div>
+
+<section>
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card"><h3>Finds your devices</h3><p>Phones and PCs on the same Wi-Fi show up by themselves. No accounts, no sign-in.</p></div>
+    <div class="card"><h3>PIN pairing</h3><p>Pair once with a 6-digit PIN. After that, devices only talk to the exact device you paired with.</p></div>
+    <div class="card"><h3>Exact copies</h3><p>Every block and every file is checked with SHA-256. A transfer only shows as done after the receiver has verified it.</p></div>
+    <div class="card"><h3>Fast</h3><p>Large blocks over up to 4 parallel encrypted connections, so one transfer can use your Wi-Fi's full speed.</p></div>
+    <div class="card"><h3>Resume and never overwrite</h3><p>Dropped transfers resume where they stopped. Existing files are never replaced; duplicates become “name (1)”.</p></div>
+    <div class="card"><h3>Works every way</h3><p>Android to Windows, Android to Android and Windows to Windows. Text and clipboard too.</p></div>
+  </div>
+</section>
+
+<section id="setup">
+  <h2>Get started</h2>
+  <ol>
+    <li><b>Windows:</b> download the zip, extract it to a folder you keep, and run <code>NearbyNest.exe</code>. No install or .NET needed. On first run it asks once for permission to add a Windows Firewall rule so your phone can reach the PC. SmartScreen may warn because the app isn't code-signed: choose <b>More info → Run anyway</b>.</li>
+    <li><b>Android:</b> install Nearby Nest on your phone. Allow notifications and nearby Wi-Fi devices when asked.</li>
+    <li>Make sure both are on the same Wi-Fi, then tap <b>Pair</b> on one device and type the PIN the other one shows.</li>
+    <li>Send: tap a paired device on the phone, drop files on a device card on Windows, use Android's share sheet, or right-click files in Explorer → <b>Send to phone</b>.</li>
+  </ol>
+</section>
+
+<section id="help">
+  <h2>Help</h2>
+  <ul>
+    <li><b>A device says “not on this network right now”.</b> Both devices must be on the same Wi-Fi. Guest networks and “AP isolation” or “client isolation” on some routers block devices from seeing each other. On Android, turn on <b>Ready to receive</b> so the phone stays reachable in the background.</li>
+    <li><b>The PC can't be found.</b> Allow the firewall rule when the app asks, or run the app once more and accept the prompt.</li>
+    <li><b>Old devices in the list.</b> Settings shows when each paired device was last seen. Remove one, or use <b>Remove all offline devices</b>.</li>
+    <li><b>Where do files go?</b> <code>Download/NearbyNest</code> on Android and <code>Downloads\NearbyNest</code> on Windows (you can change it in Settings).</li>
+    <li><b>Something else?</b> Open an issue on <a href="https://github.com/ikramarshad/Nearby_Nest/issues">GitHub</a>.</li>
+  </ul>
+</section>
+</main>
+<footer>
+  <a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="licenses.html">Licences</a><a href="https://github.com/ikramarshad/Nearby_Nest/issues">Support</a><a href="https://github.com/ikramarshad/Nearby_Nest">Source code</a>
+  <p>© 2026 Ikram Arshad (Schatz). Nearby Nest is open source under the MIT License.</p>
+</footer>
+</div>
+<script>
+// Point the download buttons straight at the files of the latest release.
+fetch("https://api.github.com/repos/ikramarshad/Nearby_Nest/releases/latest")
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(rel => {
+    const v = (rel.tag_name || "").replace(/^v/, "");
+    for (const a of rel.assets || []) {
+      const mb = (a.size / 1048576).toFixed(0) + " MB";
+      if (a.name.endsWith("-win-x64.zip")) { document.getElementById("dl-windows").href = a.browser_download_url; document.getElementById("dl-windows-meta").textContent = "Version " + v + " · " + mb + " · Windows 10 and 11"; }
+      if (a.name.endsWith(".apk")) { document.getElementById("dl-android").href = a.browser_download_url; document.getElementById("dl-android-meta").textContent = "Version " + v + " · " + mb + " · Android 8.0+"; }
+    }
+  }).catch(() => {});
+</script>
+</body>
+</html>

@@ -24,6 +24,8 @@ public sealed class MainViewModel : Observable, IServerListener, IDisposable
     public Settings Settings { get; }
     public DeviceIdentity Identity { get; private set; } = null!;
     public FileTrustStore Trust { get; private set; } = null!;
+    public LastSeen LastSeen { get; private set; } = null!;
+    private int _ticks;
     public ObservableCollection<DeviceVm> Devices { get; } = [];
     public ObservableCollection<TransferVm> Transfers { get; } = [];
 
@@ -135,6 +137,7 @@ public sealed class MainViewModel : Observable, IServerListener, IDisposable
         if (Identity.Name != Settings.DeviceName) Identity.SaveName(AppPaths.Data, Settings.DeviceName);
         Trust = new FileTrustStore(Path.Combine(AppPaths.Data, "trusted.json"));
         Trust.Changed += () => _ui.InvokeAsync(RefreshDevices);
+        LastSeen = new LastSeen(Path.Combine(AppPaths.Data, "lastseen.json"));
         _client = new NestClient(Identity, Trust);
         UseSaveFolder(Settings.SaveFolder);
 
@@ -198,6 +201,7 @@ public sealed class MainViewModel : Observable, IServerListener, IDisposable
     private void Tick()
     {
         if (_table.Expire()) RefreshDevices();
+        else if (++_ticks % 30 == 0) LastSeen?.Touch(Devices.Where(d => d.Paired && d.Online).Select(d => d.Id).ToList());
         var net = Errors.NetworkProblem();
         if (net != null) Banner = net;
         else if (Banner != null && Banner.StartsWith("This PC isn't connected")) Banner = null;
@@ -213,6 +217,7 @@ public sealed class MainViewModel : Observable, IServerListener, IDisposable
     {
         var seen = _table.List().ToDictionary(d => d.Id);
         var trusted = Trust.All().ToDictionary(d => d.Id);
+        LastSeen?.Touch(seen.Keys.Where(trusted.ContainsKey).ToList());
         var ids = seen.Keys.Union(trusted.Keys).ToHashSet();
         foreach (var gone in Devices.Where(d => !ids.Contains(d.Id)).ToList()) Devices.Remove(gone);
         foreach (var id in ids)
@@ -265,6 +270,17 @@ public sealed class MainViewModel : Observable, IServerListener, IDisposable
             _client.Unpair(d.Id, seen?.Host, seen?.Port);
             Say($"Unpaired {d.Name}.");
         });
+    }
+
+    /// <summary>Removes every paired device that isn't on the network right now. Returns how many were removed.</summary>
+    public int RemoveOffline()
+    {
+        var online = Devices.Where(d => d.Online).Select(d => d.Id).ToHashSet();
+        var gone = Trust.All().Where(t => !online.Contains(t.Id)).Select(t => t.Id).ToList();
+        foreach (var id in gone) Trust.Remove(id);
+        LastSeen?.Forget(gone);
+        if (gone.Count > 0) Say(gone.Count == 1 ? "Removed 1 offline device." : $"Removed {gone.Count} offline devices.");
+        return gone.Count;
     }
 
     public void SetAutoAccept(string deviceId, bool on)

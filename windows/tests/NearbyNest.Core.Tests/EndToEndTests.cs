@@ -96,6 +96,8 @@ public sealed class EndToEndTests : IDisposable
         Assert.Null(a.Trust.ById(b.Identity.Id));
         Pair(a, b);
         Assert.Equal(b.Identity.Fingerprint, a.Trust.ById(b.Identity.Id)!.Fingerprint);
+        // The responder saves the pairing just after sending its last message, so it can land a moment after Pair returns.
+        Assert.True(SpinWait.SpinUntil(() => b.Trust.ById(a.Identity.Id) != null, 5000));
         Assert.Equal(a.Identity.Fingerprint, b.Trust.ById(a.Identity.Id)!.Fingerprint);
     }
 
@@ -183,9 +185,10 @@ public sealed class EndToEndTests : IDisposable
         s.Run();
         Assert.Equal("cancelled", rec.Failure);
         Assert.True(b.Failed.Wait(10000));
-        Thread.Sleep(300);
+        // The receiver deletes partials after its lanes close, which on Windows can trail the failure callback.
+        var parts = Path.Combine(b.Inbox, ".nearbynest", "partial");
+        Assert.True(SpinWait.SpinUntil(() => Directory.GetFiles(parts).Length == 0, 5000), "partial files were not removed");
         Assert.False(File.Exists(Path.Combine(b.Inbox, "cancel.bin")));
-        Assert.Empty(Directory.GetFiles(Path.Combine(b.Inbox, ".nearbynest", "partial")));
     }
 
     private sealed class CancelRecorder(Func<SendSession> s) : Recorder, ISendListener

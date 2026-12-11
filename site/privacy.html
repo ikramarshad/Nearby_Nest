@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Nearby Nest</title>
+<meta name="description" content="How Nearby Nest handles your data.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><img src="assets/icon.svg" alt="">Nearby Nest</a>
+  <nav><a href="./#download">Download</a><a href="./#help">Help</a><a href="privacy.html">Privacy</a><a href="https://github.com/ikramarshad/Nearby_Nest">GitHub</a></nav>
+</header>
+<main class="doc">
+<h1>Privacy policy</h1>
+<p class="updated">Nearby Nest for Android and Windows · Last updated 11 December 2026</p>
+
+<p>Nearby Nest is made by Ikram Arshad (Schatz), an individual developer (“I”, “me”). This policy explains what the Nearby Nest apps do with your information. The short version: your files never go to me or to any server. The version on Google Play shows ads from Google AdMob, and Google collects some device data to do that. The versions downloaded from this website or GitHub have no ads and collect nothing.</p>
+
+<h2>Your files, folders and text</h2>
+<p>Everything you send goes directly from one of your devices to another over your local network (Wi-Fi or hotspot), encrypted with TLS. Nothing passes through the internet or any server run by me or anyone else. I never receive, see or store your files, file names or messages.</p>
+
+<h2>Data stored on your device</h2>
+<p>To work, the app keeps a few things on your device only:</p>
+<ul>
+  <li>The device name you choose, and a security certificate and key generated on your device to identify it to devices you pair with.</li>
+  <li>The list of paired devices (name, type, certificate fingerprint, when you paired and when each was last seen), and your settings.</li>
+  <li>Your transfer history (file names, sizes, which device, when), which you can clear in the app.</li>
+  <li>Received files, saved in <code>Download/NearbyNest</code> on Android or the folder you choose on Windows.</li>
+</ul>
+<p>Other devices on your network can see your device name and type while the app is open or “Ready to receive” is on. Only devices you pair with using a PIN can send you anything. Uninstalling the app deletes everything above except the files you received.</p>
+
+<h2>Advertising (Google Play version only)</h2>
+<p>The Android app installed from Google Play shows ads served by Google AdMob: a banner on the home screen and, at most every 15 minutes, a full-screen ad after a finished transfer. To show and measure ads and prevent fraud, Google's Mobile Ads SDK collects and processes:</p>
+<ul>
+  <li>your device's advertising ID, IP address (used to estimate an approximate location) and device information such as model and Android version;</li>
+  <li>how you interact with ads, and diagnostic data about ad performance and crashes in the ads SDK.</li>
+</ul>
+<p>This data goes to Google, not to me. Google's use is described in <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites or apps that use its services</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. If you're in the European Economic Area, the UK or Switzerland, the app asks for your consent first with Google's consent form, and you can change your choice any time in <b>Settings → Privacy choices</b>. You can reset or delete your advertising ID, or opt out of personalised ads, in your phone's Settings → Google → Ads (or Settings → Privacy → Ads).</p>
+<p>The Windows app, and the Android APK downloaded from this website or GitHub, have no ads and collect nothing.</p>
+
+<h2>Permissions (Android)</h2>
+<table>
+  <tr><th>Permission</th><th>Why</th></tr>
+  <tr><td>Internet, network and Wi-Fi state, Wi-Fi multicast</td><td>To find and connect to your devices on the local network. On Google Play, internet is also used by the ads SDK.</td></tr>
+  <tr><td>Nearby Wi-Fi devices</td><td>To discover devices on your Wi-Fi. Never used for location.</td></tr>
+  <tr><td>Notifications</td><td>To show transfer progress, incoming requests and pairing PINs.</td></tr>
+  <tr><td>Foreground service (connected device), wake lock</td><td>To keep a transfer running with the screen off, and to stay reachable while “Ready to receive” is on.</td></tr>
+  <tr><td>Storage (Android 8 and 9 only)</td><td>To save received files in your Downloads folder.</td></tr>
+  <tr><td>Advertising ID (Google Play version)</td><td>Used by Google AdMob as described above.</td></tr>
+</table>
+
+<h2>What I don't do</h2>
+<ul>
+  <li>No accounts, no analytics, no tracking by me, and no data sold.</li>
+  <li>No access to your contacts, location, camera, microphone or other files, except files you choose to send.</li>
+</ul>
+
+<h2>Children</h2>
+<p>Nearby Nest is not directed at children under 13, and I don't knowingly collect information from them.</p>
+
+<h2>Security</h2>
+<p>Devices pair with a 6-digit PIN using the SRP protocol and then only accept the exact certificate they paired with. All transfers are encrypted with TLS and verified with SHA-256. The source code is public on <a href="https://github.com/ikramarshad/Nearby_Nest">GitHub</a>, so anyone can check how it works.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be posted on this page with a new date.</p>
+
+<h2>Contact</h2>
+<p>Questions or requests: open an issue on <a href="https://github.com/ikramarshad/Nearby_Nest/issues">GitHub</a> or use the developer email address shown on the Nearby Nest Google Play page.</p>
+</main>
+<footer>
+  <a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="licenses.html">Licences</a><a href="https://github.com/ikramarshad/Nearby_Nest/issues">Support</a><a href="https://github.com/ikramarshad/Nearby_Nest">Source code</a>
+  <p>© 2026 Ikram Arshad (Schatz). Nearby Nest is open source under the MIT License.</p>
+</footer>
+</div>
+</body>
+</html>

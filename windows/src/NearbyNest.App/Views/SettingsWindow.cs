@@ -85,20 +85,27 @@ public sealed class SettingsWindow : Dialog
         _trusted.Children.Clear();
         var all = _vm.Trust.All();
         if (all.Count == 0) { _trusted.Children.Add(new TextBlock { Text = "None yet.", Style = (Style)FindResource("MutedText") }); return; }
+        var online = _vm.Devices.Where(d => d.Online).Select(d => d.Id).ToHashSet();
         foreach (var t in all)
         {
+            var isOnline = online.Contains(t.Id);
             var card = new Border { Style = (Style)FindResource("Card"), Margin = new Thickness(0, 0, 0, 8), Padding = new Thickness(12, 8, 12, 8) };
             var row = new DockPanel();
-            var unpair = new Button { Content = "Unpair", Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
+            var unpair = new Button { Content = isOnline ? "Unpair" : "Remove", Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(unpair, Dock.Right);
             unpair.Click += (_, _) =>
             {
+                if (!Confirm.Ask(this, isOnline ? $"Unpair {t.Name}?" : $"Remove {t.Name}?",
+                        isOnline ? "It won't be able to send to this PC until you pair again." : "It's not on this network right now. To use it again, pair again.",
+                        isOnline ? "Unpair" : "Remove")) return;
                 var d = _vm.Devices.FirstOrDefault(x => x.Id == t.Id);
                 if (d != null) _vm.Unpair(d); else _vm.Trust.Remove(t.Id);
+                _vm.LastSeen?.Forget([t.Id]);
                 Dispatcher.InvokeAsync(FillTrusted, System.Windows.Threading.DispatcherPriority.Background);
             };
             var info = new StackPanel();
             info.Children.Add(new TextBlock { Text = t.Name, FontWeight = FontWeights.SemiBold });
+            info.Children.Add(new TextBlock { Text = SeenText(isOnline, _vm.LastSeen?.Get(t.Id)), Style = (Style)FindResource("MutedText") });
             info.Children.Add(new TextBlock { Text = $"Paired {DateTimeOffset.FromUnixTimeMilliseconds(t.PairedAt).LocalDateTime:MMM d, yyyy} · {Group(t.Fingerprint[..16])}", Style = (Style)FindResource("MutedText") });
             var auto = new CheckBox { Content = "Accept files automatically", IsChecked = t.AutoAccept, Margin = new Thickness(0, 4, 0, 0), FontSize = 12.5 };
             auto.Checked += (_, _) => _vm.SetAutoAccept(t.Id, true);
@@ -109,6 +116,35 @@ public sealed class SettingsWindow : Dialog
             card.Child = row;
             _trusted.Children.Add(card);
         }
+        var offline = all.Count(t => !online.Contains(t.Id));
+        if (offline > 0)
+        {
+            var removeAll = new Button
+            {
+                Content = offline == 1 ? "Remove 1 offline device" : $"Remove all {offline} offline devices",
+                HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 2, 0, 0),
+            };
+            removeAll.Click += (_, _) =>
+            {
+                if (!Confirm.Ask(this, "Remove offline devices?",
+                        $"Removes {offline} paired {(offline == 1 ? "device" : "devices")} that aren't on this network right now. Pair again to use them.", "Remove")) return;
+                _vm.RemoveOffline();
+                Dispatcher.InvokeAsync(FillTrusted, System.Windows.Threading.DispatcherPriority.Background);
+            };
+            _trusted.Children.Add(removeAll);
+        }
+    }
+
+    private static string SeenText(bool online, long? at)
+    {
+        if (online) return "Online now";
+        if (at is not { } ms || ms <= 0) return "Not seen since pairing";
+        var ago = DateTimeOffset.UtcNow - DateTimeOffset.FromUnixTimeMilliseconds(ms);
+        return ago.TotalMinutes < 1 ? "Last seen just now"
+            : ago.TotalHours < 1 ? $"Last seen {(int)ago.TotalMinutes} min ago"
+            : ago.TotalDays < 1 ? $"Last seen {(int)ago.TotalHours} h ago"
+            : ago.TotalDays < 7 ? $"Last seen {(int)ago.TotalDays} {((int)ago.TotalDays == 1 ? "day" : "days")} ago"
+            : $"Last seen {DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime:MMM d, yyyy}";
     }
 }
 

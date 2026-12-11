@@ -106,7 +106,7 @@ class Nest(private val context: Context) : ServerListener {
     fun setForeground(fg: Boolean) {
         inForeground = fg
         if (!started.value) return
-        if (fg) startBrowsing() else stopBrowsing()
+        if (fg) startBrowsing() else { stopBrowsing(); runCatching { trust.flush() } }
         updateAdvertising()
         TransferService.update(context, this)
     }
@@ -165,6 +165,7 @@ class Nest(private val context: Context) : ServerListener {
     private fun tick() {
         if (browsing && tickCount++ % 3 == 0) nsd?.refresh()
         if (table.expire()) refreshDevices()
+        else if (tickCount % 30 == 0) devices.value.filter { it.paired && it.online }.map { it.id }.takeIf { it.isNotEmpty() }?.let { trust.touch(it) }
         banner.value = networkProblem()
     }
 
@@ -172,6 +173,7 @@ class Nest(private val context: Context) : ServerListener {
         if (!started.value) return
         val seen = table.list().associateBy { it.id }
         val trusted = trust.all().associateBy { it.id }
+        seen.keys.filter { it in trusted }.takeIf { it.isNotEmpty() }?.let { trust.touch(it) }
         devices.value = (seen.keys + trusted.keys).map { DeviceUi(it, seen[it], trusted[it]) }
             .sortedWith(compareBy<DeviceUi>({ if (it.paired && it.online) 0 else if (it.online) 1 else 2 }, { it.name.lowercase() }))
     }
@@ -239,6 +241,17 @@ class Nest(private val context: Context) : ServerListener {
             refreshDevices()
             say("Unpaired ${device.name}.")
         }
+    }
+
+    /** Removes every paired device that isn't on the network right now. They can't be told, so they keep their side until they try to send. */
+    fun removeOffline(): Int {
+        val online = devices.value.filter { it.online }.map { it.id }.toSet()
+        val gone = trust.all().map { it.id }.filter { it !in online }
+        if (gone.isEmpty()) return 0
+        trust.removeAll(gone)
+        refreshDevices()
+        say(if (gone.size == 1) "Removed 1 offline device." else "Removed ${gone.size} offline devices.")
+        return gone.size
     }
 
     fun setAutoAccept(id: String, on: Boolean) {

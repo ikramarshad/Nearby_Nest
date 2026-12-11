@@ -15,14 +15,15 @@ val signing = Properties().apply {
 }
 fun secret(name: String): String? = System.getenv(name) ?: signing.getProperty(name)
 
+
 android {
     namespace = "io.github.ikramarshad.nearbynest.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.github.ikramarshad.nearbynest"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("VERSION_NAME") ?: "1.0.0"
     }
@@ -52,7 +53,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     packaging { resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/previous-compilation-data.bin") }
     testOptions {
@@ -82,7 +82,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.1.0")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.2.21")
     testImplementation("junit:junit:4.13.2")
     // README screenshots rendered on the JVM (ScreenshotTest)
     testImplementation("org.robolectric:robolectric:4.14.1")
@@ -90,4 +90,14 @@ dependencies {
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.39.0")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+// Store builds: an untracked play.gradle next to this file adds a product flavor with its own Extras
+// (src/play/). Without it, the no-op Extras in src/oss/ is used.
+val storeOverlay = file("play.gradle")
+android.sourceSets.getByName("main").kotlin.srcDir(if (storeOverlay.exists()) "src/store-none" else "src/oss/kotlin")
+if (storeOverlay.exists()) apply(from = storeOverlay)
+
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }

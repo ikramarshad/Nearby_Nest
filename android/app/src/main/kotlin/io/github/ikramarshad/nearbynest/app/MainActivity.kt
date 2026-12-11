@@ -16,9 +16,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -40,6 +42,7 @@ import io.github.ikramarshad.nearbynest.app.ui.PermissionInfo
 import io.github.ikramarshad.nearbynest.app.ui.PinEntryDialog
 import io.github.ikramarshad.nearbynest.app.ui.PinShownDialog
 import io.github.ikramarshad.nearbynest.app.ui.SendTextDialog
+import io.github.ikramarshad.nearbynest.app.ui.SettingsLinks
 import io.github.ikramarshad.nearbynest.app.ui.SettingsScreen
 import io.github.ikramarshad.nearbynest.app.ui.TextReceivedDialog
 
@@ -84,6 +87,7 @@ class MainActivity : ComponentActivity() {
     private fun finishOnboarding() {
         getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("onboarded", true).apply()
         onboarding = false
+        Extras.start(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -91,6 +95,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         onboarding = !getSharedPreferences("settings", MODE_PRIVATE).getBoolean("onboarded", false)
         handleShare(intent)
+        if (!onboarding) Extras.start(this)
         val nest = nest
         setContent {
             NestTheme {
@@ -105,12 +110,24 @@ class MainActivity : ComponentActivity() {
                         showSettings -> {
                             BackHandler { showSettings = false }
                             val trusted by nest.trust.devices.collectAsStateWithLifecycle()
+                            val lastSeen by nest.trust.lastSeen.collectAsStateWithLifecycle()
+                            val devices by nest.devices.collectAsStateWithLifecycle()
+                            val privacyChoices by Extras.privacyChoices.collectAsStateWithLifecycle()
                             SettingsScreen(
                                 name = name, fingerprint = nest.identity.fingerprint, saveFolder = ReceiveStores.displayFolder,
                                 version = nest.identity.appVersion, trusted = trusted,
+                                onlineIds = devices.filter { it.online }.map { it.id }.toSet(), lastSeen = lastSeen,
+                                links = SettingsLinks(
+                                    privacyPolicy = { open(Links.PRIVACY) },
+                                    website = { open(Links.SITE) },
+                                    licenses = { open(Links.LICENSES) },
+                                    privacyChoices = if (privacyChoices) ({ Extras.showPrivacyChoices(this@MainActivity) }) else null,
+                                    privacyNote = Extras.privacyNote,
+                                ),
                                 onRename = nest::rename,
                                 onAutoAccept = nest::setAutoAccept,
                                 onUnpair = { t -> nest.unpair(nest.devices.value.firstOrNull { it.id == t.id } ?: DeviceUi(t.id, null, t)) },
+                                onRemoveOffline = { nest.removeOffline() },
                                 onBack = { showSettings = false },
                             )
                         }
@@ -137,7 +154,28 @@ class MainActivity : ComponentActivity() {
             else -> null
         }
         val name by n.name.collectAsStateWithLifecycle()
-        HomeScreen(name, receiving, banner, notice, devices, busy, transfers, pending, actions)
+        NotifyFinished(transfers)
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) { HomeScreen(name, receiving, banner, notice, devices, busy, transfers, pending, actions) }
+            Extras.BottomBar()
+        }
+    }
+
+    /** Ids of transfers already finished when we last looked, so only new completions count. */
+    private var finishedIds: Set<String>? = null
+
+    @androidx.compose.runtime.Composable
+    private fun NotifyFinished(transfers: List<TransferUi>) {
+        LaunchedEffect(transfers) {
+            val done = transfers.filter { it.state == TransferState.Complete }.map { it.id }.toSet()
+            val before = finishedIds
+            finishedIds = done
+            if (before == null || (done - before).isEmpty()) return@LaunchedEffect
+            val n = nest
+            val busy = n.hasActiveTransfers() || n.offers.value.isNotEmpty() || n.pinRequest.value != null ||
+                n.pinShown.value != null || n.texts.value.isNotEmpty() || !n.inForeground
+            Extras.onTransferFinished(this@MainActivity, busy)
+        }
     }
 
     @androidx.compose.runtime.Composable
