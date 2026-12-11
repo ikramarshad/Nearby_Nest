@@ -1,5 +1,9 @@
 # Nearby Nest
 
+[![Latest release](https://img.shields.io/github/v/release/ikramarshad/Nearby_Nest?label=download)](https://github.com/ikramarshad/Nearby_Nest/releases/latest)
+[![CI](https://github.com/ikramarshad/Nearby_Nest/actions/workflows/ci.yml/badge.svg)](https://github.com/ikramarshad/Nearby_Nest/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Send files, folders and text between Android phones and Windows PCs on the same Wi-Fi network.
 Nothing goes through the internet or a cloud service: devices find each other on the local network,
 pair once with a 6-digit PIN, and talk over encrypted connections.
@@ -31,13 +35,36 @@ Works **Android ↔ Windows**, **Android ↔ Android** and **Windows ↔ Windows
 
 ## Install
 
-Download the latest files from the [Releases](../../releases) page.
+Get the latest version from the [Releases page](https://github.com/ikramarshad/Nearby_Nest/releases/latest). Each release has three files:
 
-**Android:** download `NearbyNest-<version>.apk` on your phone and open it. Android will ask you to allow installing apps from your browser or file manager the first time. On first launch, allow notifications and nearby Wi-Fi devices.
+| File | For |
+| --- | --- |
+| `NearbyNest-<version>.apk` | Android 8.0 and newer |
+| `NearbyNest-<version>-win-x64.zip` | Windows 10 and 11, 64-bit |
+| `SHA256SUMS.txt` | Checksums to verify your download |
 
-**Windows:** download `NearbyNest-<version>-win-x64.zip`, extract it to a folder you keep (for example `C:\Users\<you>\Apps\NearbyNest`) and run `NearbyNest.exe`. No .NET install is needed. On first run the app explains why it needs one Windows Firewall rule and asks for administrator permission once, so phones can reach the PC. Windows SmartScreen may warn about an unrecognized app because the build isn't code-signed; choose **More info → Run anyway** if you trust the download.
+**Android:** download the APK on your phone and open it. The first time, Android asks you to allow installs from your browser or file manager. On first launch, allow notifications and nearby Wi-Fi devices.
 
-Each release includes a `SHA256SUMS.txt` file so you can check your download.
+**Windows:** extract the zip to a folder you keep (for example `C:\Users\<you>\Apps\NearbyNest`) and run `NearbyNest.exe`. No .NET install is needed. On first run the app explains why it needs one Windows Firewall rule and asks for administrator permission once, so phones can reach the PC. SmartScreen may warn about an unrecognized app because the build isn't code-signed; choose **More info → Run anyway** if you trust the download.
+
+**Updating:** install the new APK over the old one, and replace the Windows files after choosing **Quit** from the tray icon (the app keeps running in the tray when its window is closed).
+
+### Verify your download
+
+Compare the file's SHA-256 with the line in `SHA256SUMS.txt`:
+
+```powershell
+Get-FileHash .\NearbyNest-1.0.0-win-x64.zip -Algorithm SHA256   # Windows
+```
+```bash
+sha256sum -c SHA256SUMS.txt                                     # Linux / macOS
+```
+
+Release APKs are signed with this certificate (SHA-256). `apksigner verify --print-certs` or `keytool -printcert -jarfile` shows it:
+
+```
+37:88:03:E8:E1:D3:B9:F1:99:CA:64:B0:E9:42:F6:9E:B6:BA:11:C8:5A:1B:68:06:11:54:F9:8E:E4:BB:9D:6D
+```
 
 ## How to use
 
@@ -45,6 +72,14 @@ Each release includes a `SHA256SUMS.txt` file so you can check your download.
 2. Tap or click **Pair** on the other device. A PIN appears on it; type that PIN on the first device.
 3. Send: tap a paired device on Android, or drop files on a device card on Windows. Or use the Android share sheet, or right-click files in Explorer → **Send to phone**.
 4. The receiver accepts, and the transfer shows as done once every file is verified.
+
+## Troubleshooting
+
+- **A device shows "not on this network right now".** Both devices must be on the same Wi-Fi. Guest networks and some routers isolate devices from each other ("AP isolation" or "client isolation"); turn that off or use the main network. On Android, keep **Ready to receive** on.
+- **Phones can't reach the PC.** If the Windows app shows a firewall warning, click **Allow** on it (it asks for administrator permission once). Or allow `NearbyNest.exe` on private networks in Windows Firewall yourself.
+- **A new Windows version looks like the old one.** Only one copy runs at a time, so starting a new `NearbyNest.exe` opens the window of the copy already in the tray. Choose **Quit** from the tray icon first, then start the new one.
+- **"App not installed" on Android.** Uninstall any other build of Nearby Nest first (builds signed with a different key can't replace each other; you'll need to pair again). Some phones (for example some Vivo models) block installs opened from certain apps; try the phone's own file manager, or install from a PC with `adb install NearbyNest-<version>.apk`.
+- **"Identity changed".** The other device was reinstalled or reset, so its certificate is new. Unpair it and pair again.
 
 ## Security model
 
