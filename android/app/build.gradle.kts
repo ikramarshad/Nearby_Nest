@@ -92,11 +92,11 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
-// Store builds: an untracked play.gradle next to this file adds a product flavor with its own Extras
-// (src/play/). Without it, the no-op Extras in src/oss/ is used.
-val storeOverlay = file("play.gradle")
-android.sourceSets.getByName("main").kotlin.srcDir(if (storeOverlay.exists()) "src/store-none" else "src/oss/kotlin")
-if (storeOverlay.exists()) apply(from = storeOverlay)
+// An optional extras.gradle next to this file can add a product flavor with its own Extras.
+// Without it (the normal case), the no-op Extras in src/oss/ is used.
+val extras = file("extras.gradle")
+android.sourceSets.getByName("main").kotlin.srcDir(if (extras.exists()) "src/none" else "src/oss/kotlin")
+if (extras.exists()) apply(from = extras)
 
 kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }

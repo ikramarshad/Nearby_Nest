@@ -6,8 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Hooks for store-specific additions. This open-source build has none, so every hook does nothing.
- * A store build can supply its own Extras in place of this file (see app/build.gradle.kts).
+ * Optional hooks. This build has none, so every hook does nothing (see app/build.gradle.kts).
  */
 object Extras {
     /** Called once the user has finished onboarding. */

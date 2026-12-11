@@ -45,7 +45,3 @@ Thumbs.db
 desktop.ini
 .vscode/
 *.swp
-
-# Google Play add-on (private repo nearby-nest-play), copied in for store builds only
-android/app/play.gradle
-android/app/src/play/
