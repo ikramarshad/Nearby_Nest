@@ -37,8 +37,21 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      # Keep the same debug signing key across runs, so a newer debug build installs over an older one.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
       - run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --no-daemon
         working-directory: android
+      - name: Check the APK
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=$(ls android/app/build/outputs/apk/debug/*.apk)
+          "$bt/apksigner" verify --verbose --print-certs "$apk"
+          "$bt/aapt2" dump badging "$apk" | grep -E "^(package|sdkVersion|targetSdkVersion|native-code|testOnly|application-debuggable)" || true
+          "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -iE "testOnly|extractNativeLibs" || true
+          sha256sum "$apk"
       - uses: actions/upload-artifact@v4
         with:
           name: nearbynest-debug-apk
