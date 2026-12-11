@@ -118,7 +118,7 @@ class MainActivity : ComponentActivity() {
                                 version = nest.identity.appVersion, trusted = trusted,
                                 onlineIds = devices.filter { it.online }.map { it.id }.toSet(), lastSeen = lastSeen,
                                 links = SettingsLinks(
-                                    privacyPolicy = { open(Links.PRIVACY) },
+                                    privacyPolicy = { open(Extras.privacyPolicyUrl ?: Links.PRIVACY) },
                                     website = { open(Links.SITE) },
                                     licenses = { open(Links.LICENSES) },
                                     privacyChoices = if (privacyChoices) ({ Extras.showPrivacyChoices(this@MainActivity) }) else null,

@@ -20,6 +20,9 @@ object Extras {
     /** An extra line for the Privacy section of Settings, if any. */
     val privacyNote: String? = null
 
+    /** A different privacy policy page for this build, if any. */
+    val privacyPolicyUrl: String? = null
+
     /** Called when a transfer has just finished while the app is on screen. */
     fun onTransferFinished(activity: Activity, busy: Boolean) {}
 
