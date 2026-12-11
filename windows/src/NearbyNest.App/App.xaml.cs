@@ -40,13 +40,14 @@ public partial class App : Application
                 var vm = new MainViewModel(new Settings());
                 var w = new MainWindow(vm);
                 w.Show();
+                RequireDark(w);
                 Window[] dialogs =
                 [
                     new PinDisplayWindow("Phone", "123456"),
                     new IncomingWindow("Phone", "a.jpg · 1 KB", "1 file · 1 KB", ["a.jpg"], "C:\\Downloads", _ => { }, _ => { }),
                     new TextWindow("Phone", "https://example.com"),
                 ];
-                foreach (var d in dialogs) { d.Show(); d.Close(); }
+                foreach (var d in dialogs) { d.Show(); RequireDark(d); d.Close(); }
                 w.Hide();
                 Shutdown(0);
             }
@@ -187,6 +188,14 @@ public partial class App : Application
     {
         _tray?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>Smoke-test check: a window must paint the dark theme background, not the system white.</summary>
+    private static void RequireDark(Window w)
+    {
+        var bg = (w.Background as System.Windows.Media.SolidColorBrush)?.Color;
+        if (bg is not { } c || c.R + c.G + c.B > 150)
+            throw new InvalidOperationException($"{w.GetType().Name} background is {bg?.ToString() ?? "unset"}, expected the dark theme");
     }
 
     private static void Log(Exception? e)

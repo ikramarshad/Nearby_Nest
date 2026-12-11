@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Interop;
 
@@ -16,6 +17,9 @@ public static class UiHelpers
     {
         // Implicit styles only match the exact type, so derived windows (MainWindow, dialogs) must opt in.
         if (Application.Current?.TryFindResource(typeof(Window)) is Style style) w.Style = style;
+        // Set the colours directly as well, so the window can never fall back to the system white.
+        w.SetResourceReference(Control.BackgroundProperty, "Bg");
+        w.SetResourceReference(Control.ForegroundProperty, "Text");
         w.SourceInitialized += (_, _) =>
         {
             try
