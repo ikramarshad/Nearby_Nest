@@ -59,7 +59,8 @@ public sealed class MainViewModel : Observable, IServerListener, IDisposable
         get => Settings.Receiving;
         set { if (Settings.Receiving == value) return; Settings.Receiving = value; Settings.Save(); Raise(); Raise(nameof(ReceivingText)); }
     }
-    public string ReceivingText => Receiving ? $"Visible as “{Identity?.Name}” · receiving on" : "Receiving is off: others can't send to this PC";
+    private string? _sampleName;
+    public string ReceivingText => Receiving ? $"Visible as “{_sampleName ?? Identity?.Name}” · receiving on" : "Receiving is off: others can't send to this PC";
     public bool NoDevices => Devices.Count == 0;
 
     private bool _firewallMissing;
@@ -95,6 +96,36 @@ public sealed class MainViewModel : Observable, IServerListener, IDisposable
     }
 
     // ---------- start / stop ----------
+
+    /// <summary>Fills the window with made-up devices and transfers for the README screenshot (--screenshot). Starts no networking.</summary>
+    public void LoadSample()
+    {
+        _sampleName = "Living room PC";
+        Settings.Receiving = true;
+        var now = new DateTime(2026, 12, 11, 18, 40, 0);
+        DeviceVm Dev(string id, string name, string type, bool paired)
+        {
+            var d = new DeviceVm(id) { Name = name, DeviceType = type };
+            d.Seen = new NearbyDevice(id, name, type, "192.168.1.30", 47800, "", 1, DateTime.Now);
+            if (paired) d.Trusted = new TrustedDevice(id, name, type, "00");
+            return d;
+        }
+        Devices.Add(Dev("p1", "Galaxy S24", "phone", true));
+        Devices.Add(Dev("p2", "Pixel 8", "phone", true));
+        Devices.Add(Dev("p3", "Kitchen tablet", "tablet", false));
+
+        var photos = new TransferVm("t1", false, "p1", "Galaxy S24",
+            Enumerable.Range(0, 48).Select(i => (i, $"Holiday photos/IMG_{2040 + i}.jpg", 6_300_000L))) { StartedAt = now };
+        for (int i = 0; i < 31; i++) photos.Files[i].Done = true;
+        photos.State = TransferState.Transferring;
+        photos.SetSample(196_000_000, 38_500_000);
+        var plan = new TransferVm("t2", true, "p1", "Galaxy S24", [(0, "Project plan.pdf", 2_400_000L)]) { StartedAt = now.AddHours(-1) };
+        plan.Files[0].Done = true; plan.State = TransferState.Complete;
+        var video = new TransferVm("t3", false, "p2", "Pixel 8", [(0, "Concert.mp4", 1_900_000_000L)]) { StartedAt = now.AddDays(-1) };
+        video.Files[0].Done = true; video.State = TransferState.Complete;
+        Transfers.Add(photos); Transfers.Add(plan); Transfers.Add(video);
+        Raise(nameof(ReceivingText));
+    }
 
     public void Start()
     {

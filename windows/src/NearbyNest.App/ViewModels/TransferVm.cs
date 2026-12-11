@@ -137,6 +137,9 @@ public sealed class TransferVm : Observable
         });
     }
 
+    /// <summary>Sample progress for the README screenshot.</summary>
+    public void SetSample(long bytes, double speed) { _speed = speed; DoneBytes = bytes; Raise(nameof(StatusText)); }
+
     public void ResetSpeed(long bytes) { _lastBytes = bytes; _lastTime = _clock.Elapsed.TotalSeconds; _speed = 0; DoneBytes = bytes; }
 
     public void MarkDelivered(int index, string? location)

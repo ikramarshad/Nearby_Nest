@@ -44,6 +44,10 @@ jobs:
           key: android-debug-keystore-v1
       - run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --no-daemon
         working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-android
+          path: android/app/build/screenshots/android.png
       - name: Check the APK
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -88,6 +92,16 @@ jobs:
               Where-Object { $_.ProviderName -in '.NET Runtime','Application Error' } | Select-Object -First 3 | Format-List Message
             throw "app exited with $($p.ExitCode)"
           }
+      - name: README screenshot
+        shell: pwsh
+        run: |
+          $p = Start-Process publish\NearbyNest.exe -ArgumentList '--screenshot', "$pwd\windows.png" -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "app did not exit" }
+          if ($p.ExitCode -ne 0) { Get-Content "$env:LOCALAPPDATA\NearbyNest\error.log" -ErrorAction SilentlyContinue; throw "screenshot failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-windows
+          path: windows.png
       - uses: actions/upload-artifact@v4
         with:
           name: nearbynest-windows

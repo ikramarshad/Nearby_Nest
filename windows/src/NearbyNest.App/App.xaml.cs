@@ -32,6 +32,41 @@ public partial class App : Application
             return;
         }
 
+        if (args.Length > 1 && args[0] == "--screenshot")
+        {
+            // README image: the main window with sample data, rendered at 2x. Touches no settings or network.
+            try
+            {
+                var vm = new MainViewModel(new Settings());
+                vm.LoadSample();
+                var w = new MainWindow(vm) { Width = 1000, Height = 640, Left = 0, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual };
+                w.Show();
+                w.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                var root = (FrameworkElement)w.Content;
+                var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    (int)(root.ActualWidth * 2 + 96), (int)(root.ActualHeight * 2 + 72), 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                var dv = new System.Windows.Media.DrawingVisual();
+                using (var dc = dv.RenderOpen())
+                {
+                    dc.DrawRectangle(w.Background, null, new Rect(0, 0, root.ActualWidth + 48, root.ActualHeight + 36));
+                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(root), null, new Rect(24, 18, root.ActualWidth, root.ActualHeight));
+                }
+                bmp.Render(dv);
+                var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+                using (var f = File.Create(args[1])) enc.Save(f);
+                w.Hide();
+                Shutdown(0);
+            }
+            catch (Exception ex)
+            {
+                Log(ex);
+                Console.Error.WriteLine(ex);
+                Shutdown(1);
+            }
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "--smoke-test")
         {
             // CI check: load every window's XAML and resources, then exit 0 (any exception exits non-zero).
