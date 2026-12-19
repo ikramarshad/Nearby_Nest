@@ -128,7 +128,7 @@ dotnet test windows/tests/NearbyNest.Core.Tests     # C# core
 tools/interop/run.sh                                # Kotlin <-> C# over real TLS (needs JDK 17 and .NET 8)
 ```
 
-**Releases** are built by GitHub Actions when a `v*` tag is pushed (see `.github/workflows/release.yml`). The Android signing key is read from repository secrets; no keys or passwords are stored in the repository.
+**Releases** are built by GitHub Actions when a `v*` tag is pushed (see `.github/workflows/release.yml`). Before tagging, set `versionName` and `versionCode` in `android/app/build.gradle.kts` to match the tag (`v1.2.3` is `1.2.3` and `10203`); the workflow stops if they differ. The Android signing key is read from repository secrets; no keys or passwords are stored in the repository.
 
 ## Contributing
 

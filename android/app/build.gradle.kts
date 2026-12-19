@@ -24,8 +24,15 @@ android {
         applicationId = "com.ikramarshad.nearbynest"
         minSdk = 26
         targetSdk = 36
-        versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "1.0.0"
+        // Bump both before tagging a release. The release workflow checks that the tag matches.
+        versionCode = 10103
+        versionName = "1.1.3"
+    }
+
+    // Leave out the encrypted dependency list the Android Gradle plugin adds to the APK signing block.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     signingConfigs {

@@ -50,14 +50,17 @@ jobs:
           fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Check the tag matches the app version
+        run: |
+          f=android/app/build.gradle.kts
+          grep -q 'versionName = "${{ needs.version.outputs.name }}"' "$f" || { echo "::error::versionName in $f does not match the tag"; exit 1; }
+          grep -q 'versionCode = ${{ needs.version.outputs.code }}$' "$f" || { echo "::error::versionCode in $f should be ${{ needs.version.outputs.code }}"; exit 1; }
       - name: Build signed APK
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          VERSION_NAME: ${{ needs.version.outputs.name }}
-          VERSION_CODE: ${{ needs.version.outputs.code }}
         run: ./gradlew :app:assembleRelease --no-daemon
       - name: Collect APK
         run: |

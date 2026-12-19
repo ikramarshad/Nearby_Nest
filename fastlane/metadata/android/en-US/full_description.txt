@@ -1,0 +1,19 @@
+Send files, folders and text between Android phones and Windows PCs on the same Wi-Fi network. Nothing goes through the internet or a cloud service: devices find each other on the local network, pair once with a 6-digit PIN, and talk over encrypted connections.
+
+Works Android ↔ Windows, Android ↔ Android and Windows ↔ Windows. The Windows app is free and open source too, and is available from the project's GitHub releases.
+
+<b>Features</b>
+<ul>
+<li><b>Finds devices automatically</b> with mDNS, plus a UDP broadcast fallback for networks that block multicast.</li>
+<li><b>PIN pairing.</b> The first time two devices connect, one shows a 6-digit PIN and you type it on the other. After that they recognize each other by certificate fingerprint.</li>
+<li><b>Files and whole folders</b>, with the folder structure kept. Files over 4 GB are fine.</li>
+<li><b>Exact copies.</b> Every block and every whole file is checked with SHA-256. A transfer is only shown as done after the receiver has verified the file and confirmed it back.</li>
+<li><b>Fast.</b> Data streams in large blocks over up to 4 parallel TLS connections.</li>
+<li><b>Resume.</b> If the connection drops, only the missing blocks are sent again.</li>
+<li><b>Never overwrites.</b> If a name is taken, the new file gets a number.</li>
+<li><b>Accept or decline</b> each incoming transfer, or let a trusted device send without asking.</li>
+<li><b>Text sharing</b> in both directions.</li>
+<li><b>Share sheet</b> target, and a "Ready to receive" switch that keeps the phone reachable in the background.</li>
+</ul>
+
+Received files are saved to Download/NearbyNest. No account, no ads, no tracking.
